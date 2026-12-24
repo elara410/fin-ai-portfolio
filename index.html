@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTax &amp; Bank Risk Analytics · 徐婷婷作品集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F4F7FB;
+      --foreground: #0F172A;
+      --card: #FFFFFF;
+      --border: #DCE4EE;
+      --card-border: #DCE4EE;
+      --muted-foreground: #5B6B82;
+      --primary: #1B365D;
+      --primary-foreground: #FFFFFF;
+      --secondary: #EDF2F8;
+      --secondary-foreground: #1E293B;
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #DC2626;
+      --chart-1: #1B365D;
+      --chart-2: #2563EB;
+      --chart-3: #0D9488;
+      --chart-4: #D97706;
+      --chart-5: #64748B;
+    }
+    html.dark {
+      --background: #0B1120;
+      --foreground: #E2E8F0;
+      --card: #111A2E;
+      --border: #1E2D4A;
+      --card-border: #1E2D4A;
+      --muted-foreground: #94A3B8;
+      --primary: #3B82F6;
+      --primary-foreground: #FFFFFF;
+      --secondary: #17233D;
+      --secondary-foreground: #CBD5E1;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #F87171;
+      --chart-1: #3B82F6;
+      --chart-2: #60A5FA;
+      --chart-3: #2DD4BF;
+      --chart-4: #FBBF24;
+      --chart-5: #94A3B8;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5 min-w-0">
+
+    <!-- ================= INSTITUTIONAL MASTHEAD ================= -->
+    <header class="bg-[var(--card)] border border-[var(--border)] border-t-4 border-t-[var(--primary)] rounded-xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <!-- Geometric Monogram Emblem -->
+          <div class="w-11 h-11 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold font-mono text-base shrink-0 shadow-sm">
+            XT
+          </div>
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">
+                FinTax &amp; Banking Quantitative Suite
+              </span>
+              <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)]">
+                v2.4 · Python 3.12
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-snug">
+              企业财税自动化勾稽与区域城商行量化风控系统
+            </h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              面向企业微观账务内控核查与二级市场商业银行 CAMELS 监管评级的数据工程实践 —— 融合规则算子建模、Python 自动化底稿编译与交互式可视化分析。
+            </p>
+          </div>
+        </div>
+
+        <!-- Author & Meta Box -->
+        <div class="flex flex-col sm:flex-row lg:flex-col justify-between items-start sm:items-center lg:items-end gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-[var(--border)] shrink-0 text-xs">
+          <div class="lg:text-right space-y-0.5">
+            <div class="font-bold text-sm">徐婷婷 <span class="font-normal text-[var(--muted-foreground)]">| Tingting Xu</span></div>
+            <div class="text-[var(--muted-foreground)]">南京财经大学 · 金融学院 · 金融工程</div>
+            <div class="font-mono text-[var(--muted-foreground)]">xttdeemail@gmail.com</div>
+          </div>
+          <div id="download-toolbar" class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="toggleTheme()" id="theme-btn" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold hover:border-[var(--primary)] transition">☾ 深色终端</button>
+            <a href="./data/output_fintax_audit_working_paper.xlsx" download class="px-2.5 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition">
+              ↓ 财税审计四表底稿 (.xlsx)
+            </a>
+            <a href="./data/output_jzs_banks_camels_benchmark.xlsx" download class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold hover:border-[var(--primary)] transition">
+              ↓ 城商行对标底稿 (.xlsx)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Navigation Bar -->
+      <nav class="mt-5 pt-4 border-t border-[var(--border)] flex overflow-x-auto whitespace-nowrap gap-2" id="tabs-nav">
+        <button data-tab="tab-demo1" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition flex items-center gap-2">
+          <span class="font-mono opacity-80">01</span>
+          <span>财税凭证 × 银行流水智能审计引擎</span>
+        </button>
+        <button data-tab="tab-demo2" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition flex items-center gap-2">
+          <span class="font-mono opacity-75">02</span>
+          <span>江浙沪上市城商行 CAMELS 风控雷达</span>
+        </button>
+        <button data-tab="tab-arch" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition flex items-center gap-2">
+          <span class="font-mono opacity-75">03</span>
+          <span>系统架构、数学模型与工程交付物</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ================= MODULE 01: FINTAX AUDIT ENGINE ================= -->
+    <section id="tab-demo1" class="tab-panel space-y-5">
+
+      <!-- Executive KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--primary)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>首轮自动直通勾稽率</span>
+            <span class="font-mono">2025.08 账期</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xl font-bold font-mono tabular-nums">89.2%</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">33 / 37 笔凭证</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div class="h-full rounded-full bg-[var(--primary)]" style="width: 89.2%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--error)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>多维规则拦截异常</span>
+            <span class="font-mono">6 类算子</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xl font-bold font-mono tabular-nums text-[var(--error)]">8 项</span>
+            <span class="text-xs text-[var(--muted-foreground)]">高危 3 · 中低危 3 · 未达 2</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden flex">
+            <div class="h-full bg-[var(--error)]" style="width: 37.5%"></div>
+            <div class="h-full bg-[var(--warning)]" style="width: 37.5%"></div>
+            <div class="h-full bg-[var(--primary)]" style="width: 25%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--warning)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>识别合规风险总敞口</span>
+            <span class="font-mono">CNY</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xl font-bold font-mono tabular-nums text-[var(--warning)]">¥32,165.00</span>
+            <span class="text-xs text-[var(--muted-foreground)]">含税前扣除/拆单风险</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">拦截重复报销 ¥3,680 · 缺票付款 ¥12,600</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] border-l-4 border-l-[var(--success)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>调后账银双向净差额</span>
+            <span class="font-mono text-[var(--success)]">RECONCILED</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xl font-bold font-mono tabular-nums text-[var(--success)]">¥0.00</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">调前 -¥50,615.00</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">真实可用存款余额：¥599,656.20</div>
+        </div>
+      </div>
+
+      <!-- Visual Convergence SVG + Formal Bank Reconciliation Statement -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[var(--border)] pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">自动化《银行存款余额调节表》双向配平模型</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">分离“企业端记账错漏修正”与“银行端跨期未达账项调节”，实现期末账实严丝合缝</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">期初余额 ¥420,000.00</span>
+            <span class="px-2.5 py-1 rounded-md border border-[var(--success)] text-[var(--success)] font-bold">Δ = ¥0.00</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Visual Balance Bars -->
+        <div class="space-y-2.5 bg-[var(--background)] border border-[var(--border)] rounded-lg p-3.5 text-xs">
+          <div class="space-y-1">
+            <div class="flex justify-between font-mono">
+              <span>调前企业日记账期末余额</span>
+              <span class="font-bold">¥608,371.20</span>
+            </div>
+            <div class="w-full h-2.5 rounded bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded" style="width: 96.5%; background: var(--chart-2);"></div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between font-mono">
+              <span>调前银行对账单期末余额（初始账银差额 -¥50,615.00）</span>
+              <span class="font-bold">¥557,756.20</span>
+            </div>
+            <div class="w-full h-2.5 rounded bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded" style="width: 88.5%; background: var(--chart-4);"></div>
+            </div>
+          </div>
+          <div class="space-y-1 pt-1 border-t border-[var(--border)]">
+            <div class="flex justify-between font-mono text-[var(--success)] font-bold">
+              <span>双向纠错及未达调节后真实可用资金余额（账银完全收敛）</span>
+              <span>¥599,656.20 == ¥599,656.20</span>
+            </div>
+            <div class="w-full h-2.5 rounded bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded bg-[var(--success)]" style="width: 95.1%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formal Two-Column Reconciliation Schedule -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+          <div class="border border-[var(--border)] rounded-lg p-3.5 space-y-2 bg-[var(--background)]">
+            <div class="flex justify-between items-center font-bold text-sm pb-2 border-b border-[var(--border)]">
+              <span>企业银行存款日记账侧（错漏纠偏）</span>
+              <span class="font-mono tabular-nums">¥608,371.20</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">加：冲销重复报销虚增费用（记-202508-030）</span>
+              <span class="font-mono tabular-nums font-semibold text-[var(--success)]">+¥3,680.00</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">加：冲回除9法错位多记支出（18,520 → 18,250）</span>
+              <span class="font-mono tabular-nums font-semibold text-[var(--success)]">+¥270.00</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">减：补记缺票对外付款及月末银行手续费（2笔）</span>
+              <span class="font-mono tabular-nums font-semibold text-[var(--error)]">-¥12,665.00</span>
+            </div>
+            <div class="flex justify-between items-center font-bold pt-2 border-t border-[var(--border)] text-sm">
+              <span>纠偏后企业账面真实余额</span>
+              <span class="font-mono tabular-nums text-[var(--success)]">¥599,656.20</span>
+            </div>
+          </div>
+
+          <div class="border border-[var(--border)] rounded-lg p-3.5 space-y-2 bg-[var(--background)]">
+            <div class="flex justify-between items-center font-bold text-sm pb-2 border-b border-[var(--border)]">
+              <span>银行对账单流水侧（未达账项调节）</span>
+              <span class="font-mono tabular-nums">¥557,756.20</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">加：企业已收、银行月末在途结算款（记-036）</span>
+              <span class="font-mono tabular-nums font-semibold text-[var(--success)]">+¥47,700.00</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">减：企业已开支票、收款方尚未托收兑付（记-037）</span>
+              <span class="font-mono tabular-nums font-semibold text-[var(--warning)]">-¥5,800.00</span>
+            </div>
+            <div class="flex justify-between py-0.5">
+              <span class="text-[var(--muted-foreground)]">加 / 减：银行端清算记账差错</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">¥0.00</span>
+            </div>
+            <div class="flex justify-between items-center font-bold pt-2 border-t border-[var(--border)] text-sm">
+              <span>调节后银行账户可用余额</span>
+              <span class="font-mono tabular-nums text-[var(--success)]">¥599,656.20</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Working Paper Exception Explorer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">财税合规与内控异常底稿明细（6 类审计规则矩阵）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">按风险敞口分级输出审计诊断依据及税会准则处理意见</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs" id="anom-filters">
+            <button data-sev="ALL" class="anom-filter-btn px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">全部底稿 (8)</button>
+            <button data-sev="高危" class="anom-filter-btn px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">高危拦截 (3)</button>
+            <button data-sev="中低危" class="anom-filter-btn px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">中/低危预警 (3)</button>
+            <button data-sev="提示" class="anom-filter-btn px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">跨期未达 (2)</button>
+          </div>
+        </div>
+
+        <div id="anomaly-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Clean Live Verification Terminal (Removed meta parenthetical!) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-[var(--border)] pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">交互式单据实时核验沙盒</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">输入任意发票要素与银行回单实付金额，实时运行“增值税率容差校验”“价税恒等式核验”与“会计除9法邻位颠倒识别”</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" onclick="loadPreset('div9')" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">
+              预设 1：除9法邻位颠倒
+            </button>
+            <button type="button" onclick="loadPreset('tax')" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">
+              预设 2：专票税率误录
+            </button>
+            <button type="button" onclick="loadPreset('ok')" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium transition">
+              预设 3：标准合规专票
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] font-medium">不含税金额 (元)</span>
+            <input id="sb-net" type="number" step="0.01" value="16389.38" oninput="runSandbox()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono font-semibold" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] font-medium">适用增值税率</span>
+            <select id="sb-rate" onchange="runSandbox()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono font-semibold">
+              <option value="0.13" selected>13% (货物专票)</option>
+              <option value="0.06">6% (服务业专票)</option>
+              <option value="0.03">3% (小规模普票)</option>
+              <option value="0">0% (免税/完税单)</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] font-medium">账面录入税额 (元)</span>
+            <input id="sb-tax" type="number" step="0.01" value="2130.62" oninput="runSandbox()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono font-semibold" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] font-medium">凭证价税合计 (元)</span>
+            <input id="sb-gross" type="number" step="0.01" value="18520.00" oninput="runSandbox()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono font-semibold" />
+          </label>
+          <label class="space-y-1 col-span-2 sm:col-span-1">
+            <span class="text-[var(--muted-foreground)] font-medium">银行回单实付 (元)</span>
+            <input id="sb-bank" type="number" step="0.01" value="18250.00" oninput="runSandbox()" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono font-semibold" />
+          </label>
+        </div>
+
+        <div id="sb-telemetry" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 02: JZS COMMERCIAL BANK RADAR ================= -->
+    <section id="tab-demo2" class="tab-panel hidden space-y-5">
+
+      <!-- Sortable Full Benchmark Matrix Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">江浙沪五大上市城商行监管与估值全景矩阵（点击表头可动态排序）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">数据基准：各行公开披露之《2026年第三季度报告》《2025年年度报告》及 2026 年 12 月市场估值中枢</p>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] shrink-0">点击任意银行行可联动下方双图</span>
+        </div>
+
+        <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-[var(--secondary)] text-[var(--foreground)] border-b border-[var(--border)] font-semibold whitespace-nowrap">
+                <th class="py-2.5 px-3">标的银行</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('composite')">CAMELS综合分 ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('assets_num')">26Q3总资产(亿) ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('rev_yoy_pct')">营收同比 ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('np_yoy_pct')">归母净利同比 ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('roe_26q3_ann_pct')">年化ROE ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('npl_26q3_pct')">不良率NPL ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('prov_cov_26q3_pct')">拨备覆盖率 ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('cet1_pct')">核心一级资本 ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('pb')">PB(倍) ⇅</th>
+                <th class="py-2.5 px-3 cursor-pointer hover:text-[var(--primary)]" onclick="sortBanks('div_yield_pct')">股息率 ⇅</th>
+              </tr>
+            </thead>
+            <tbody id="bank-matrix-tbody" class="divide-y divide-[var(--border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dual SVG Charts: CAMELS Radar + ROE vs PB Regression Scatter -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Chart A: Pentagonal CAMELS Radar -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+            <div>
+              <h3 class="text-sm font-bold">CAMELS 五维归一化风控雷达</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">实线多边形：当前选中银行 · 虚线：五家城商行均值</p>
+            </div>
+            <div class="flex flex-wrap gap-1" id="bank-pills"></div>
+          </div>
+          <div id="radar-svg-wrap" class="w-full flex justify-center py-1"></div>
+        </div>
+
+        <!-- Chart B: Sell-Side ROE vs PB Bubble Scatter SVG -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div class="border-b border-[var(--border)] pb-2.5">
+            <h3 class="text-sm font-bold">ROE × PB 估值-盈利回归象限图（气泡半径 = 拨备覆盖率）</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">卖方银行业经典定价框架：检验盈利能力（年化 ROE）对市净率（PB）的解释力</p>
+          </div>
+          <div id="scatter-svg-wrap" class="w-full flex justify-center py-1"></div>
+        </div>
+      </div>
+
+      <!-- Selected Bank Institutional Tear-Sheet + Metric Benchmark Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5" id="bank-detail-card"></div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <span class="text-sm font-bold">单项指标横截面分布</span>
+            <select id="metric-select" onchange="renderMetricBars()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold">
+              <option value="composite">CAMELS 综合评分 (分)</option>
+              <option value="roe_26q3_ann_pct">2026Q3 年化 ROE (%)</option>
+              <option value="prov_cov_26q3_pct">2026Q3 拨备覆盖率 (%)</option>
+              <option value="npl_26q3_pct">2026Q3 不良贷款率 (%)</option>
+              <option value="rev_yoy_pct">前三季度营收增速 (%)</option>
+              <option value="div_yield_pct">股息率 TTM (%)</option>
+              <option value="pb">市净率 PB (倍)</option>
+            </select>
+          </div>
+          <div id="metric-bars" class="space-y-3 pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 03: ARCHITECTURE & METHODOLOGY ================= -->
+    <section id="tab-arch" class="tab-panel hidden space-y-5">
+
+      <!-- SVG Pipeline Diagram -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="border-b border-[var(--border)] pb-2.5">
+          <h2 class="text-sm sm:text-base font-bold">数据工程管线与系统架构（System Architecture）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">从非标准化原始业务台账/定期财报到结构化审计底稿与可视化终端的三层架构</p>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 840 165" class="w-full min-w-[620px] h-auto">
+            <!-- Stage 1 -->
+            <rect x="12" y="20" width="235" height="125" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="28" y="46" fill="var(--primary)" font-size="12" font-weight="bold">STAGE 01 · 多源业务数据输入层</text>
+            <text x="28" y="72" fill="var(--foreground)" font-size="12">• 企业增值税专/普票与记账凭证台账</text>
+            <text x="28" y="95" fill="var(--foreground)" font-size="12">• 商业银行对公账户原始流水单</text>
+            <text x="28" y="118" fill="var(--foreground)" font-size="12">• 上市城商行 26Q3/25A 监管披露指标</text>
+
+            <!-- Arrow 1 -->
+            <line x1="255" y1="82" x2="295" y2="82" stroke="var(--primary)" stroke-width="2" />
+            <polygon points="295,77 305,82 295,87" fill="var(--primary)" />
+
+            <!-- Stage 2 -->
+            <rect x="312" y="20" width="245" height="125" rx="10" fill="var(--background)" stroke="var(--primary)" stroke-width="1.8" />
+            <text x="328" y="46" fill="var(--primary)" font-size="12" font-weight="bold">STAGE 02 · Python 规则与量化核验层</text>
+            <text x="328" y="72" fill="var(--foreground)" font-size="12">• 哈希发票查重 &amp; 价税恒等式容差算子</text>
+            <text x="328" y="95" fill="var(--foreground)" font-size="12">• 会计除9法模运算错位诊断 &amp; 拆单聚类</text>
+            <text x="328" y="118" fill="var(--foreground)" font-size="12">• CAMELS 五维 Min-Max 极性归一化模型</text>
+
+            <!-- Arrow 2 -->
+            <line x1="565" y1="82" x2="605" y2="82" stroke="var(--primary)" stroke-width="2" />
+            <polygon points="605,77 615,82 605,87" fill="var(--primary)" />
+
+            <!-- Stage 3 -->
+            <rect x="622" y="20" width="206" height="125" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="638" y="46" fill="var(--success)" font-size="12" font-weight="bold">STAGE 03 · 自动化交付与可视化</text>
+            <text x="638" y="72" fill="var(--foreground)" font-size="12">• XlsxWriter 四表制余额调节底稿</text>
+            <text x="638" y="95" fill="var(--foreground)" font-size="12">• 风险敞口分级标红与税务合规建议</text>
+            <text x="638" y="118" fill="var(--foreground)" font-size="12">• Web 交互式雷达与估值回归看板</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Core Mathematical & Accounting Specifications -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 text-xs">
+          <h3 class="text-sm font-bold border-b border-[var(--border)] pb-2">核心财税审计算子定义（FinTax Rules）</h3>
+          <div class="space-y-2 leading-relaxed">
+            <div>
+              <span class="font-mono font-bold text-[var(--primary)]">1. 邻位颠倒除9法定理（Transposition Modulo-9）：</span>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                当凭证金额与银行流水实付金额存在非零差额 $\Delta = |A_{\text{book}} - A_{\text{bank}}|$，且以分为单位满足 $\text{round}(100\Delta) \equiv 0 \pmod 9$ 时，自动标记相邻数位颠倒录入风险（如 `18,520` 误录自 `18,250`，差额 `270`）。
+              </p>
+            </div>
+            <div>
+              <span class="font-mono font-bold text-[var(--primary)]">2. 增值税价税勾稽算子（VAT Cross-Check）：</span>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                同步检验 $|A_{\text{net}} \times r - A_{\text{tax}}| \le 0.05$ 与 $|(A_{\text{net}} + A_{\text{tax}}) - A_{\text{gross}}| \le 0.02$，精准捕获将 6% 现代服务业专票误按 13% 货物税率手工计提进项税的申报差错。
+              </p>
+            </div>
+            <div>
+              <span class="font-mono font-bold text-[var(--primary)]">3. 审批权限阈值拆单聚类（Threshold Split Alert）：</span>
+              <p class="text-[var(--muted-foreground)] mt-0.5">
+                按 `(交易日期, 供应商户名)` 聚合，识别同日连续 $N \ge 3$ 笔且单笔金额落入 $[0.9L, L)$（如 $L = ¥5,000$ 审批线）的规避内控拆单行为。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 text-xs">
+          <h3 class="text-sm font-bold border-b border-[var(--border)] pb-2">商业银行五维量化评价体系（CAMELS Weighting）</h3>
+          <div class="space-y-2 leading-relaxed">
+            <p class="text-[var(--muted-foreground)]">
+              针对不同量纲与正负向极性的监管指标采用区间线性映射 $S_i = 60 + 38 \times \frac{x_i - x_{\min}}{x_{\max} - x_{\min}}$（逆向指标不良率、PB 取反向极性），按以下权重合成综合稳健度得分：
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1 font-mono">
+              <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)]">盈利能力 (ROE/NIM)：<strong>25%</strong></div>
+              <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)]">资产质量 (NPL/拨备)：<strong>25%</strong></div>
+              <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)]">成长动能 (营收/净利YoY)：<strong>20%</strong></div>
+              <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)]">资本充足 (核心一级CET1)：<strong>15%</strong></div>
+              <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] col-span-2">估值安全垫与分红回报 (PB / 股息率TTM)：<strong>15%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Engineering Repository Manifest -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 text-xs">
+        <h3 class="text-sm font-bold border-b border-[var(--border)] pb-2">工程仓库交付物清单（Repository Manifest）</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-mono font-bold text-[var(--primary)]">src/fintax_reconcile_agent.py</div>
+            <p class="text-[var(--muted-foreground)]">财税凭证与银行流水六规则智能勾稽及四表底稿生成引擎</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-mono font-bold text-[var(--primary)]">src/bank_fundamental_radar.py</div>
+            <p class="text-[var(--muted-foreground)]">江浙沪上市城商行 CAMELS 五维归一化建模与底稿导出脚本</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-mono font-bold text-[var(--success)]">output_fintax_audit_*.xlsx</div>
+            <p class="text-[var(--muted-foreground)]">含余额调节表、标红风险清单、自动匹配明细的标准审计底稿</p>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-mono font-bold text-[var(--success)]">output_jzs_banks_*.xlsx</div>
+            <p class="text-[var(--muted-foreground)]">19 项城商行财务监管指标全景矩阵与六段式基本面投研表</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-[var(--muted-foreground)] py-3 border-t border-[var(--border)]">
+      Built with Python 3.12 &amp; Quantitative Financial Engineering Workflows · © 2026 徐婷婷 (Tingting Xu, NUFE)
+    </footer>
+
+  </div>
+
+  <script>
+    // Enable download buttons automatically when hosted on HTTP/HTTPS (e.g., GitHub Pages)
+    if (window.location.protocol.startsWith('http')) {
+      const tb = document.getElementById('download-toolbar');
+      if (tb) {
+        tb.classList.remove('hidden');
+        tb.classList.add('flex');
+      }
+    }
+
+    const ANOMALIES = [
+      {
+        severity: "高危",
+        rule_code: "DUP_INVOICE",
+        type_name: "重复报销发票拦截",
+        ref_id: "记-202508-030 (重 记-029)",
+        date: "2025-08-23",
+        counterparty: "南京智汇会务服务有限公司",
+        diff_label: "虚增费用 +¥3,680.00",
+        diagnosis: "电子普票号 2532000000089901 已于 08-12 报销入账，08-23 跨经办人二次重复入账。",
+        action: "冲销重复记账凭证，追回二次报销款并写入电子发票唯一哈希查重库。"
+      },
+      {
+        severity: "高危",
+        rule_code: "TRANSPOSITION_9",
+        type_name: "账银金额邻位颠倒尾差",
+        ref_id: "记-202508-032 ↔ BK0032",
+        date: "2025-08-19",
+        counterparty: "苏州精密光学仪器有限公司",
+        diff_label: "多记支出 +¥270.00",
+        diagnosis: "凭证录为 ¥18,520.00，银行回单实付 ¥18,250.00；差额 ¥270.00 被 9 整除，命中除9法邻位颠倒特征。",
+        action: "复核原始专票与付款回单，编制红蓝字更正凭证调增银行存款账面余额 ¥270.00。"
+      },
+      {
+        severity: "高危",
+        rule_code: "BANK_NO_INVOICE",
+        type_name: "大额对外付款缺失发票",
+        ref_id: "BK2025080036",
+        date: "2025-08-25",
+        counterparty: "上海瀚海市场策划中心",
+        diff_label: "漏记支出 -¥12,600.00",
+        diagnosis: "银行已支出咨询费 ¥12,600.00，但账面缺失凭证与合规发票，存在企业所得税税前扣除不合规风险。",
+        action: "向供应商催收合规增值税发票补入账；汇算清缴前未取得须做应纳税所得额调增。"
+      },
+      {
+        severity: "中危",
+        rule_code: "VAT_MISMATCH",
+        type_name: "专票税率与价税勾稽差错",
+        ref_id: "记-202508-031",
+        date: "2025-08-16",
+        counterparty: "南京博瑞咨询管理有限公司",
+        diff_label: "多计进项税 +¥700.00",
+        diagnosis: "不含税 ¥10,000 + 税额 ¥1,300 ≠ 价税合计 ¥10,600（6% 咨询专票误按 13% 录入进项税额）。",
+        action: "调减应交税费-应交增值税(进项税额) ¥700.00，确保与税务勾选认证平台一致。"
+      },
+      {
+        severity: "中危",
+        rule_code: "SPLIT_THRESHOLD",
+        type_name: "同日同供应商卡阈值拆单",
+        ref_id: "记-202508-033 / 034 / 035",
+        date: "2025-08-22",
+        counterparty: "南京创想广告传媒工作室",
+        diff_label: "拆单合计 ¥14,850.00",
+        diagnosis: "同日向同一供应商连开 3 张连号普票，单笔均为 ¥4,950.00（紧贴 ¥5,000 主管审批权限上限）。",
+        action: "穿透核查采购合同与交付物验收单，排查人为拆分采购规避大额内控审批行为。"
+      },
+      {
+        severity: "低危",
+        rule_code: "FEE_UNBOOKED",
+        type_name: "月末网银结算手续费漏记",
+        ref_id: "BK2025080037",
+        date: "2025-08-31",
+        counterparty: "招商银行南京分行",
+        diff_label: "漏记费用 -¥65.00",
+        diagnosis: "银行月末自动扣收对公结算手续费 ¥65.00，企业财务尚未凭银行电子回单入账。",
+        action: "依据电子回单补记『借：财务费用-手续费 65.00 / 贷：银行存款 65.00』。"
+      },
+      {
+        severity: "提示",
+        rule_code: "IN_TRANSIT_IN",
+        type_name: "跨期未达账项（企已收银未收）",
+        ref_id: "记-202508-036",
+        date: "2025-08-31",
+        counterparty: "宁波舜宇智能科技有限公司",
+        diff_label: "在途收款 +¥47,700.00",
+        diagnosis: "08-31 企业已确认结算收入，银行跨月清算在途，属正常时点性未达账项。",
+        action: "计入 8 月末《银行存款余额调节表》，次月初核对实际到账流水。"
+      },
+      {
+        severity: "提示",
+        rule_code: "IN_TRANSIT_OUT",
+        type_name: "跨期未达账项（企已付银未付）",
+        ref_id: "记-202508-037",
+        date: "2025-08-31",
+        counterparty: "南京江北新区物业服务中心",
+        diff_label: "未兑付支票 -¥5,800.00",
+        diagnosis: "08-31 企业已开具支票入账预付电费，收款方尚未赴银行托收兑付。",
+        action: "计入 8 月末《银行存款余额调节表》，持续跟踪支票兑付状态。"
+      }
+    ];
+
+    let BANKS = [
+      {
+        code: "002142.SZ",
+        name: "宁波银行",
+        short: "宁波",
+        region: "浙江·宁波",
+        composite: 85.0,
+        assets_num: 40973.54,
+        total_assets: "40,973.54 亿 (+12.92%)",
+        rev_26q3_bn: 612.12,
+        rev_yoy_pct: 11.34,
+        np_26q3_bn: 251.49,
+        np_yoy_pct: 12.05,
+        roe_26q3_ann_pct: 13.99,
+        nim_pct: "1.71% (26Q3年化)",
+        npl_26q3_pct: 0.76,
+        prov_cov_26q3_pct: 373.63,
+        cet1_pct: 9.56,
+        pb: 0.86,
+        pe_ttm: 7.30,
+        div_yield_pct: 3.70,
+        positioning: "多元利润中心与零售小微风控标杆，总资产突破 4 万亿元，长期享有城商行最高 PB 估值溢价。",
+        risk_note: "PB 估值（0.86x）居五家之首导致静态股息率（3.70%）相对偏低，需关注外贸及小微客群顺周期信贷需求波动。",
+        scores: [87.4, 98.0, 88.2, 73.7, 60.0]
+      },
+      {
+        code: "600919.SH",
+        name: "江苏银行",
+        short: "江苏",
+        region: "江苏·南京",
+        composite: 84.8,
+        assets_num: 56058.45,
+        total_assets: "56,058.45 亿 (+13.68%)",
+        rev_26q3_bn: 760.79,
+        rev_yoy_pct: 13.24,
+        np_26q3_bn: 330.95,
+        np_yoy_pct: 8.21,
+        roe_26q3_ann_pct: 15.83,
+        nim_pct: "1.73% (2025A)",
+        npl_26q3_pct: 0.81,
+        prov_cov_26q3_pct: 316.70,
+        cet1_pct: 8.93,
+        pb: 0.77,
+        pe_ttm: 6.95,
+        div_yield_pct: 4.25,
+        positioning: "A 股城商行资产与营收规模双料冠军（5.61 万亿），深耕江苏先进制造业与科创金融，年化 ROE 达 15.83% 领跑同业。",
+        risk_note: "资产扩表较快（+13.68%），核心一级资本充足率（8.93%）处于五家相对低位，需持续关注内源留存与外源资本补充节奏。",
+        scores: [96.2, 95.3, 84.1, 60.0, 68.7]
+      },
+      {
+        code: "600926.SH",
+        name: "杭州银行",
+        short: "杭州",
+        region: "浙江·杭州",
+        composite: 82.6,
+        assets_num: 25303.95,
+        total_assets: "25,303.95 亿 (+7.10%)",
+        rev_26q3_bn: 304.70,
+        rev_yoy_pct: 5.50,
+        np_26q3_bn: 174.40,
+        np_yoy_pct: 9.76,
+        roe_26q3_ann_pct: 12.12,
+        nim_pct: "1.39% (26H1)",
+        npl_26q3_pct: 0.76,
+        prov_cov_26q3_pct: 470.95,
+        cet1_pct: 9.56,
+        pb: 0.80,
+        pe_ttm: 6.50,
+        div_yield_pct: 4.15,
+        positioning: "长三角科创金融领军行，不良率仅 0.76%，拨备覆盖率高达 470.95% 断层领跑，风险抵补安全垫极厚。",
+        risk_note: "净息差（1.39%）低于苏宁宁三行，前三季度营收增速（5.50%）相对温和，利润释放部分受益于深厚拨备反哺空间。",
+        scores: [76.5, 82.5, 98.0, 73.7, 65.9]
+      },
+      {
+        code: "601009.SH",
+        name: "南京银行",
+        short: "南京",
+        region: "江苏·南京",
+        composite: 82.2,
+        assets_num: 32867.58,
+        total_assets: "32,867.58 亿 (+8.77%)",
+        rev_26q3_bn: 471.90,
+        rev_yoy_pct: 12.49,
+        np_26q3_bn: 194.51,
+        np_yoy_pct: 8.03,
+        roe_26q3_ann_pct: 10.14,
+        nim_pct: "1.82% (2025A)",
+        npl_26q3_pct: 0.83,
+        prov_cov_26q3_pct: 321.15,
+        cet1_pct: 9.35,
+        pb: 0.78,
+        pe_ttm: 7.30,
+        div_yield_pct: 4.25,
+        positioning: "债券投研“金市强行”+ 南京都市圈科创普惠深耕，净息差（1.82%）居五家榜首，26Q1-Q3 营收高增 12.49%。",
+        risk_note: "金融市场与固收投资占比较高，长端利率宽幅波动时公允价值变动损益敏感度高于传统存贷型银行。",
+        scores: [81.6, 94.1, 84.0, 69.1, 68.3]
+      },
+      {
+        code: "601229.SH",
+        name: "上海银行",
+        short: "上海",
+        region: "上海",
+        composite: 71.4,
+        assets_num: 33688.64,
+        total_assets: "33,688.64 亿 (+1.82%)",
+        rev_26q3_bn: 406.10,
+        rev_yoy_pct: -1.29,
+        np_26q3_bn: 136.49,
+        np_yoy_pct: -24.49,
+        roe_26q3_ann_pct: 7.20,
+        nim_pct: "1.15% (26H1)",
+        npl_26q3_pct: 1.99,
+        prov_cov_26q3_pct: 163.76,
+        cet1_pct: 10.68,
+        pb: 0.50,
+        pe_ttm: 6.20,
+        div_yield_pct: 6.10,
+        positioning: "核心一级资本充足率（10.68%）居五家第一，叠加 0.50x 低 PB 与 6.10% 高股息率，现处于存量包袱主动出清期。",
+        risk_note: "2026Q3 主动下调房地产及建筑业存量风险分类并加大拨备消耗，不良率升至 1.99%、拨备覆盖率降至 163.76%，短期业绩承压。",
+        scores: [60.0, 60.0, 60.0, 98.0, 98.0]
+      }
+    ];
+
+    let selectedBankCode = "002142.SZ";
+    let sortKey = "composite";
+    let sortAsc = false;
+
+    // Navigation Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition flex items-center gap-2';
+        });
+        btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition flex items-center gap-2';
+      });
+    });
+
+    // Anomaly Filter & Cards
+    let currentSev = 'ALL';
+    function renderAnomalies() {
+      const wrap = document.getElementById('anomaly-cards');
+      const filtered = ANOMALIES.filter(a => {
+        if (currentSev === 'ALL') return true;
+        if (currentSev === '中低危') return a.severity === '中危' || a.severity === '低危';
+        return a.severity === currentSev;
+      });
+      wrap.innerHTML = filtered.map(a => {
+        const badgeStyle = a.severity === '高危'
+          ? 'text-[var(--error)] border-[var(--error)]'
+          : (a.severity === '提示' ? 'text-[var(--primary)] border-[var(--primary)]' : 'text-[var(--warning)] border-[var(--warning)]');
+        const leftBorder = a.severity === '高危'
+          ? 'border-l-[var(--error)]'
+          : (a.severity === '提示' ? 'border-l-[var(--primary)]' : 'border-l-[var(--warning)]');
+        return `
+          <div class="border border-[var(--border)] border-l-4 ${leftBorder} rounded-lg p-3.5 space-y-2 bg-[var(--background)] flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded border font-bold ${badgeStyle}">${a.severity}</span>
+                  <span class="font-bold text-sm">${a.type_name}</span>
+                </div>
+                <span class="font-mono font-bold">${a.diff_label}</span>
+              </div>
+              <div class="flex flex-wrap justify-between text-xs text-[var(--muted-foreground)] font-mono">
+                <span>${a.counterparty}</span>
+                <span>${a.date} · ${a.ref_id}</span>
+              </div>
+              <div class="text-xs leading-relaxed pt-1"><span class="font-semibold">诊断依据：</span>${a.diagnosis}</div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-2 border-t border-[var(--border)]">
+              <span class="font-semibold text-[var(--foreground)]">审计处置：</span>${a.action}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.anom-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSev = btn.getAttribute('data-sev');
+        document.querySelectorAll('.anom-filter-btn').forEach(b => {
+          b.className = 'anom-filter-btn px-3 py-1.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+        });
+        btn.className = 'anom-filter-btn px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]';
+        renderAnomalies();
+      });
+    });
+
+    // Live Audit Telemetry Sandbox
+    function loadPreset(mode) {
+      if (mode === 'div9') {
+        document.getElementById('sb-net').value = '16389.38';
+        document.getElementById('sb-rate').value = '0.13';
+        document.getElementById('sb-tax').value = '2130.62';
+        document.getElementById('sb-gross').value = '18520.00';
+        document.getElementById('sb-bank').value = '18250.00';
+      } else if (mode === 'tax') {
+        document.getElementById('sb-net').value = '10000.00';
+        document.getElementById('sb-rate').value = '0.06';
+        document.getElementById('sb-tax').value = '1300.00';
+        document.getElementById('sb-gross').value = '10600.00';
+        document.getElementById('sb-bank').value = '10600.00';
+      } else {
+        document.getElementById('sb-net').value = '25000.00';
+        document.getElementById('sb-rate').value = '0.06';
+        document.getElementById('sb-tax').value = '1500.00';
+        document.getElementById('sb-gross').value = '26500.00';
+        document.getElementById('sb-bank').value = '26500.00';
+      }
+      runSandbox();
+    }
+
+    function runSandbox() {
+      const net = parseFloat(document.getElementById('sb-net').value) || 0;
+      const rate = parseFloat(document.getElementById('sb-rate').value) || 0;
+      const tax = parseFloat(document.getElementById('sb-tax').value) || 0;
+      const gross = parseFloat(document.getElementById('sb-gross').value) || 0;
+      const bank = parseFloat(document.getElementById('sb-bank').value) || 0;
+
+      const expectedTax = +(net * rate).toFixed(2);
+      const taxGap = +(tax - expectedTax).toFixed(2);
+      const sumGross = +(net + tax).toFixed(2);
+      const grossGap = +(sumGross - gross).toFixed(2);
+      const bankDiff = +(gross - bank).toFixed(2);
+      const cents = Math.round(Math.abs(bankDiff) * 100);
+
+      const pass1 = Math.abs(taxGap) <= 0.05;
+      const pass2 = Math.abs(grossGap) <= 0.02;
+      const pass3 = Math.abs(bankDiff) <= 0.01;
+      const isDiv9 = !pass3 && cents > 0 && cents % 9 === 0;
+
+      const card1 = `
+        <div class="rounded-lg border p-3 space-y-1 bg-[var(--background)] ${pass1 ? 'border-[var(--border)]' : 'border-[var(--warning)]'}">
+          <div class="flex justify-between items-center font-bold">
+            <span>① 专票税率算子核验</span>
+            <span class="${pass1 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${pass1 ? 'PASS ✔' : 'WARN ⚠'}</span>
+          </div>
+          <div class="font-mono text-[var(--muted-foreground)]">理论税额 ¥${expectedTax.toFixed(2)} vs 录入 ¥${tax.toFixed(2)}</div>
+          <div>${pass1 ? '进项税额与适用税率匹配无误。' : `税额偏差 ¥${taxGap.toFixed(2)}，请核查是否误套税率档位。`}</div>
+        </div>
+      `;
+
+      const card2 = `
+        <div class="rounded-lg border p-3 space-y-1 bg-[var(--background)] ${pass2 ? 'border-[var(--border)]' : 'border-[var(--warning)]'}">
+          <div class="flex justify-between items-center font-bold">
+            <span>② 价税恒等式核验</span>
+            <span class="${pass2 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${pass2 ? 'PASS ✔' : 'MISMATCH ⚠'}</span>
+          </div>
+          <div class="font-mono text-[var(--muted-foreground)]">本税合计 ¥${sumGross.toFixed(2)} vs 凭证 ¥${gross.toFixed(2)}</div>
+          <div>${pass2 ? '不含税金额 + 税额 == 价税合计。' : `勾稽不等（差额 ¥${grossGap.toFixed(2)}），拦截凭证过账。`}</div>
+        </div>
+      `;
+
+      const card3 = `
+        <div class="rounded-lg border p-3 space-y-1 bg-[var(--background)] ${pass3 ? 'border-[var(--border)]' : 'border-[var(--error)]'}">
+          <div class="flex justify-between items-center font-bold">
+            <span>③ 账银实付与除9法诊断</span>
+            <span class="${pass3 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${pass3 ? 'MATCHED ✔' : (isDiv9 ? 'MOD-9 HIT ✖' : 'DIFF ✖')}</span>
+          </div>
+          <div class="font-mono text-[var(--muted-foreground)]">账面 ¥${gross.toFixed(2)} vs 银行 ¥${bank.toFixed(2)}</div>
+          <div>${
+            pass3
+              ? '账银金额零尾差精准对齐。'
+              : (isDiv9
+                  ? `差额 ¥${bankDiff.toFixed(2)} 可被 9 整除，命中「除9法」相邻数位颠倒录入特征！`
+                  : `账银差额 ¥${bankDiff.toFixed(2)}，请排查手续费扣减或部分支付。`)
+          }</div>
+        </div>
+      `;
+
+      document.getElementById('sb-telemetry').innerHTML = card1 + card2 + card3;
+    }
+
+    // Module 02: Sortable Table
+    function sortBanks(key) {
+      if (sortKey === key) {
+        sortAsc = !sortAsc;
+      } else {
+        sortKey = key;
+        sortAsc = (key === 'npl_26q3_pct' || key === 'pb');
+      }
+      BANKS.sort((a, b) => sortAsc ? a[key] - b[key] : b[key] - a[key]);
+      renderBankAll();
+    }
+
+    function selectBankByCode(code) {
+      selectedBankCode = code;
+      renderBankAll();
+    }
+
+    function renderBankMatrix() {
+      const tbody = document.getElementById('bank-matrix-tbody');
+      tbody.innerHTML = BANKS.map(b => {
+        const active = b.code === selectedBankCode;
+        return `
+          <tr onclick="selectBankByCode('${b.code}')" class="cursor-pointer transition ${active ? 'bg-[var(--secondary)] font-semibold' : 'hover:bg-[var(--background)]'}">
+            <td class="py-2.5 px-3 font-sans whitespace-nowrap">
+              <span class="font-bold text-[var(--foreground)]">${b.name}</span>
+              <span class="text-[var(--muted-foreground)] font-mono ml-1">${b.code}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-[var(--primary)]">${b.composite.toFixed(1)}</td>
+            <td class="py-2.5 px-3">${b.assets_num.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+            <td class="py-2.5 px-3 ${b.rev_yoy_pct >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${b.rev_yoy_pct >= 0 ? '+' : ''}${b.rev_yoy_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 ${b.np_yoy_pct >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${b.np_yoy_pct >= 0 ? '+' : ''}${b.np_yoy_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3 font-semibold">${b.roe_26q3_ann_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3">${b.npl_26q3_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3">${b.prov_cov_26q3_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3">${b.cet1_pct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3">${b.pb.toFixed(2)}x</td>
+            <td class="py-2.5 px-3">${b.div_yield_pct.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // SVG Pentagonal Radar
+    const AXES = ["盈利能力", "成长动能", "资产质量", "资本充足", "股息估值"];
+    function polarToXY(cx, cy, r, idx, total) {
+      const angle = (Math.PI * 2 * idx) / total - Math.PI / 2;
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    }
+
+    function renderRadarAndScatter() {
+      const b = BANKS.find(x => x.code === selectedBankCode) || BANKS[0];
+      const avgScores = [0, 1, 2, 3, 4].map(k => +(BANKS.reduce((s, item) => s + item.scores[k], 0) / BANKS.length).toFixed(1));
+
+      // Pills
+      document.getElementById('bank-pills').innerHTML = BANKS.map(item => {
+        const active = item.code === b.code;
+        return `<button type="button" onclick="selectBankByCode('${item.code}')" class="px-2 py-1 rounded text-xs font-semibold transition ${
+          active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'
+        }">${item.short}</button>`;
+      }).join('');
+
+      // Radar SVG
+      const cx = 165, cy = 132, maxR = 84;
+      const ringPolys = [0.35, 0.68, 1.0].map(scale => {
+        const pts = AXES.map((_, i) => polarToXY(cx, cy, maxR * scale, i, 5).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+      }).join('');
+
+      const axisLines = AXES.map((lbl, i) => {
+        const [x, y] = polarToXY(cx, cy, maxR, i, 5);
+        const [lx, ly] = polarToXY(cx, cy, maxR + 28, i, 5);
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1" />
+          <text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${lbl} (${b.scores[i]})</text>
+        `;
+      }).join('');
+
+      const avgPts = avgScores.map((sc, i) => polarToXY(cx, cy, maxR * (sc / 100), i, 5).join(',')).join(' ');
+      const bankCoords = b.scores.map((sc, i) => polarToXY(cx, cy, maxR * (sc / 100), i, 5));
+      const bankPts = bankCoords.map(pt => pt.join(',')).join(' ');
+      const dots = bankCoords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.8" fill="var(--primary)" stroke="var(--card)" stroke-width="1.5" />`).join('');
+
+      document.getElementById('radar-svg-wrap').innerHTML = `
+        <svg viewBox="0 0 330 264" class="w-full max-w-[340px] h-auto">
+          ${ringPolys}
+          ${axisLines}
+          <polygon points="${avgPts}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <polygon points="${bankPts}" fill="var(--primary)" fill-opacity="0.22" stroke="var(--primary)" stroke-width="2.2" />
+          ${dots}
+        </svg>
+      `;
+
+      // Scatter SVG: X = ROE (6% -> 17.5%), Y = PB (0.42x -> 0.96x), Bubble R = Provision Coverage
+      const padL = 46, padR = 24, padT = 18, padB = 36, W = 340, H = 250;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xMin = 6.0, xMax = 17.2, yMin = 0.42, yMax = 0.96;
+      const mapX = roe => padL + ((roe - xMin) / (xMax - xMin)) * plotW;
+      const mapY = pb => padT + plotH - ((pb - yMin) / (yMax - yMin)) * plotH;
+
+      // OLS regression line across the 5 banks
+      const n = BANKS.length;
+      const meanX = BANKS.reduce((s, x) => s + x.roe_26q3_ann_pct, 0) / n;
+      const meanY = BANKS.reduce((s, x) => s + x.pb, 0) / n;
+      const num = BANKS.reduce((s, x) => s + (x.roe_26q3_ann_pct - meanX) * (x.pb - meanY), 0);
+      const den = BANKS.reduce((s, x) => s + Math.pow(x.roe_26q3_ann_pct - meanX, 2), 0) || 1;
+      const slope = num / den;
+      const intercept = meanY - slope * meanX;
+      const rx1 = 6.8, ry1 = intercept + slope * rx1;
+      const rx2 = 16.4, ry2 = intercept + slope * rx2;
+
+      const gridLines = [0.5, 0.65, 0.8, 0.9].map(yv => {
+        const py = mapY(yv);
+        return `
+          <line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--border)" stroke-dasharray="3 3" />
+          <text x="${padL - 6}" y="${py + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${yv.toFixed(2)}x</text>
+        `;
+      }).join('');
+
+      const xTicks = [8, 10, 12, 14, 16].map(xv => {
+        const px = mapX(xv);
+        return `<text x="${px}" y="${H - 14}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${xv}%</text>`;
+      }).join('');
+
+      const bubbles = BANKS.map((item, idx) => {
+        const cxB = mapX(item.roe_26q3_ann_pct);
+        const cyB = mapY(item.pb);
+        const rB = 6 + (item.prov_cov_26q3_pct / 471) * 9;
+        const isSel = item.code === b.code;
+        const fillCol = isSel ? 'var(--primary)' : `var(--chart-${(idx % 4) + 2})`;
+        const labelOffsetY = item.short === '南京' ? rB + 13 : -(rB + 5);
+        return `
+          <g class="cursor-pointer" onclick="selectBankByCode('${item.code}')">
+            <circle cx="${cxB}" cy="${cyB}" r="${rB}" fill="${fillCol}" fill-opacity="${isSel ? '0.88' : '0.48'}" stroke="${isSel ? 'var(--foreground)' : fillCol}" stroke-width="${isSel ? '2' : '1.2'}" />
+            <text x="${cxB}" y="${cyB + labelOffsetY}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="${isSel ? '700' : '500'}">${item.short}</text>
+          </g>
+        `;
+      }).join('');
+
+      document.getElementById('scatter-svg-wrap').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[360px] h-auto">
+          ${gridLines}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border)" stroke-width="1.2" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1.2" />
+          ${xTicks}
+          <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">2026Q3 年化加权 ROE (%)</text>
+          <line x1="${mapX(rx1)}" y1="${mapY(ry1)}" x2="${mapX(rx2)}" y2="${mapY(ry2)}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="5 4" />
+          ${bubbles}
+        </svg>
+      `;
+
+      // Bank Tear-Sheet Card
+      document.getElementById('bank-detail-card').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base sm:text-lg font-bold">${b.name}</h3>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${b.code} · ${b.region}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">${b.positioning}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-[var(--muted-foreground)]">CAMELS 综合评分</div>
+            <div class="text-xl font-bold font-mono text-[var(--primary)]">${b.composite.toFixed(1)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">2026Q3 资产总规模</div>
+            <div class="font-mono font-bold mt-1">${b.total_assets}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">年化 ROE / 净息差</div>
+            <div class="font-mono font-bold mt-1">${b.roe_26q3_ann_pct}% / ${b.nim_pct}</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">营收 / 归母净利同比</div>
+            <div class="font-mono font-bold mt-1">${b.rev_yoy_pct >= 0 ? '+' : ''}${b.rev_yoy_pct}% / ${b.np_yoy_pct >= 0 ? '+' : ''}${b.np_yoy_pct}%</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">不良贷款率 / 拨备覆盖率</div>
+            <div class="font-mono font-bold mt-1">${b.npl_26q3_pct}% / ${b.prov_cov_26q3_pct}%</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">核心一级资本充足率</div>
+            <div class="font-mono font-bold mt-1">${b.cet1_pct}%</div>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <div class="text-[var(--muted-foreground)]">市净率 PB / 股息率 TTM</div>
+            <div class="font-mono font-bold mt-1">${b.pb.toFixed(2)}x / ${b.div_yield_pct.toFixed(2)}%</div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--border)] border-l-4 border-l-[var(--warning)] bg-[var(--background)] p-3 text-xs leading-relaxed">
+          <span class="font-bold">审慎风控评估关注点：</span>${b.risk_note}
+        </div>
+      `;
+    }
+
+    function renderMetricBars() {
+      const key = document.getElementById('metric-select').value;
+      const wrap = document.getElementById('metric-bars');
+      const vals = BANKS.map(b => b[key]);
+      const maxAbs = Math.max(...vals.map(v => Math.abs(v)), 0.01);
+      const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
+
+      wrap.innerHTML = BANKS.map((b, i) => {
+        const v = b[key];
+        const widthPct = Math.max(8, Math.round((Math.abs(v) / maxAbs) * 100));
+        const unit = key === 'pb' ? 'x' : (key === 'composite' ? ' 分' : '%');
+        const active = b.code === selectedBankCode;
+        return `
+          <div onclick="selectBankByCode('${b.code}')" class="space-y-1 text-xs cursor-pointer">
+            <div class="flex justify-between items-center">
+              <span class="${active ? 'font-bold text-[var(--primary)]' : 'font-medium'}">${b.name} <span class="font-mono text-[var(--muted-foreground)]">(${b.code})</span></span>
+              <span class="font-mono font-bold tabular-nums">${v.toFixed(2)}${unit}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${widthPct}%; background:${active ? 'var(--primary)' : colors[i % colors.length]};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBankAll() {
+      renderBankMatrix();
+      renderRadarAndScatter();
+      renderMetricBars();
+    }
+
+    
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = isDark ? '☀ 浅色研报' : '☾ 深色终端';
+    }
+
+    // Initialize
+    renderAnomalies();
+    runSandbox();
+    renderBankAll();
+  </script>
+</body>
+</html>
